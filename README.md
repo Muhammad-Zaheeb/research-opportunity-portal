@@ -1,5 +1,7 @@
 # University Research Opportunity Portal
 
+> A university assignment that runs locally; it is not deployed anywhere.
+
 A web application for managing university research opportunities using FastAPI, MySQL, HTML, CSS, JavaScript, and Bootstrap.
 
 ## Features
@@ -7,6 +9,19 @@ A web application for managing university research opportunities using FastAPI, 
 - Create, update, and delete opportunities
 - Change status from Open to Closed
 - Validate required fields and display messages
+
+## Screenshots
+
+### Opportunities list
+![Create form beside a list of open and closed research opportunities](docs/opportunities-list.png)
+
+### Editing an opportunity
+![Update form filled in with an existing opportunity](docs/edit-form.png)
+
+### Validation message
+![Error message asking the user to fill in all required fields](docs/validation-message.png)
+
+The screenshots show made-up sample data.
 
 ## Technology
 - Backend: Python, FastAPI
@@ -18,42 +33,83 @@ A web application for managing university research opportunities using FastAPI, 
 - `backend/` — API source code
 - `frontend/` — User interface
 - `database/schema.sql` — Database setup
-- `postman/` — Postman collection
+- `postman/` — Postman collection and OpenAPI files
+- `docs/` — Screenshots
 
 ## Setup
 
+### Requirements
+- Python 3 (tested with 3.13). With Python 3.15, `mysql-connector-python` 26.10.0 fails on import, so use 3.13.
+- A MySQL server and the `mysql` command-line client
+- An internet connection in the browser, because Bootstrap is loaded from a CDN
+
+Get the code and move into the project folder. Run the commands below from this folder (the project root) unless a step says otherwise.
+
+```bash
+git clone https://github.com/Muhammad-Zaheeb/research-opportunity-portal.git
+cd research-opportunity-portal
+```
+
 ### 1. Database
-Start MySQL and run from the project root:
+Start MySQL, then create the database and table:
 
-`mysql -u root < database/schema.sql`
+```bash
+mysql -u root -p < database/schema.sql
+```
 
-Ensure the connection settings in `backend/app/database.py` match your local MySQL configuration.
+Leave out `-p` if your MySQL user has no password, and replace `root` if you use a different user. On Windows, run this in Command Prompt, because PowerShell does not support `<`.
+
+The back end's MySQL credentials are set in `backend/app/database.py`. The defaults are:
+
+| Setting | Default |
+|---|---|
+| `host` | `localhost` |
+| `user` | `root` |
+| `password` | empty |
+| `database` | `research_opportunity_portal` |
+
+Edit that file to match your local MySQL setup.
 
 ### 2. Backend dependencies
-Run from the project root:
+macOS / Linux:
 
-`python3 -m venv backend/venv`
+```bash
+python3 -m venv backend/venv
+source backend/venv/bin/activate
+pip install -r backend/requirements.txt
+```
 
-`source backend/venv/bin/activate`
+Windows (Command Prompt):
 
-`pip install -r backend/requirements.txt`
+```bat
+python -m venv backend\venv
+backend\venv\Scripts\activate
+pip install -r backend/requirements.txt
+```
 
-### 3. Start backend
-Run from the project root:
+If `python3` points to an unsupported version, name the version explicitly, for example `python3.13 -m venv backend/venv`.
 
-`uvicorn backend.app.main:app --reload`
+### 3. Start the backend
+With the virtual environment active:
+
+```bash
+uvicorn backend.app.main:app --reload
+```
 
 API: http://127.0.0.1:8000  
 API documentation: http://127.0.0.1:8000/docs
 
-### 4. Start frontend
-Open another terminal and run:
+### 4. Start the frontend
+Open another terminal in the project root and run (use `python` on Windows):
 
-`cd ~/Desktop/research-opportunity-portal/frontend`
-
-`python3 -m http.server 5500`
+```bash
+cd frontend
+python3 -m http.server 5500
+```
 
 Frontend: http://127.0.0.1:5500
+
+Keep ports 8000 and 5500: the frontend calls the API at `http://127.0.0.1:8000`, and the API only accepts browser requests from port 5500.
 
 ## API Endpoints
 
@@ -66,7 +122,12 @@ Frontend: http://127.0.0.1:5500
 | DELETE | `/api/opportunities/{opportunity_id}` | Delete opportunity |
 
 ## Postman
-Import the exported collection from the `postman/` directory and start the backend before testing.
+Start the backend before testing.
+
+- The collection is in `postman/collections/University Research Opportunity Portal-1/`, saved in Postman's local YAML format.
+- Alternatively, import the OpenAPI file `postman/specs/University Research Opportunity Portal/index.json` into Postman.
+
+Set the `baseUrl` variable to `http://127.0.0.1:8000`.
 
 ## GitHub
 https://github.com/Muhammad-Zaheeb/research-opportunity-portal
